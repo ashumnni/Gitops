@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: Platform add-ons and ArgoCD self-management
+  sourceRepos:
+    - "https://github.com/ashumnni/Gitops.git"
+    - "https://argoproj.github.io/argo-helm"
+    - "https://bitnami-labs.github.io/sealed-secrets"
+    - "https://argoproj.github.io/argo-helm"
+    - "https://kyverno.github.io/kyverno/"
+    - "https://prometheus-community.github.io/helm-charts"
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+    - server: https://dev-control-plane:6443
+      namespace: "*"
+    - server: https://prod-control-plane:6443
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"

@@ -1,0 +1,79 @@
+argo-cd:
+  global:
+    domain: localhost:8080
+
+  configs:
+    params:
+      server.insecure: true
+    cm:
+      create: true
+      application.instanceLabelKey: argocd.argoproj.io/instance
+      kustomize.buildOptions: "--enable-helm"
+      exec.enabled: false
+      timeout.reconciliation: 60s
+      resource.exclusions: |
+        - apiGroups:
+            - cilium.io
+          kinds:
+            - CiliumIdentity
+          clusters:
+            - "*"
+    rbac:
+      create: true
+      policy.default: role:readonly
+      policy.csv: |
+        g, platform-admins, role:admin
+        p, role:dev-deployer, applications, get, apps/*, allow
+        p, role:dev-deployer, applications, sync, apps/dev-*, allow
+      scopes: "[groups]"
+
+  controller:
+    replicas: 1
+    resources:
+      requests:
+        cpu: 150m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+
+  server:
+    replicas: 1
+    service:
+      type: NodePort
+      nodePortHttp: 30080
+      nodePortHttps: 30443
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+
+  repoServer:
+    replicas: 1
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+
+  applicationSet:
+    enabled: true
+    replicas: 1
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
+
+  notifications:
+    enabled: true
+
+  dex:
+    enabled: false

@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: apps
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: Application workloads restricted to dev and prod app namespaces
+  sourceRepos:
+    - "https://github.com/ashumnni/Gitops.git"
+  destinations:
+    - server: https://dev-control-plane:6443
+      namespace: sample-app-dev
+    - server: https://prod-control-plane:6443
+      namespace: sample-app-prod
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: ServiceAccount
+    - group: apps
+      kind: Deployment
+    - group: argoproj.io
+      kind: Rollout
+    - group: argoproj.io
+      kind: AnalysisTemplate
+    - group: bitnami.com
+      kind: SealedSecret
+    - group: monitoring.coreos.com
+      kind: ServiceMonitor
+  roles:
+    - name: dev-operator
+      description: Read and sync dev applications
+      policies:
+        - p, proj:apps:dev-operator, applications, get, apps/*, allow
+        - p, proj:apps:dev-operator, applications, sync, apps/dev-*, allow
+      groups:
+        - dev-engineers
